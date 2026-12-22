@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import hero from "../assets/hero.jpg";
+import Map from "../components/Map.astro";
 import Plan from "../components/Plan.astro";
 import Spots from "../components/Spots.astro";
 ---
@@ -29,9 +30,11 @@ import Spots from "../components/Spots.astro";
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-plan" aria-controls="plan" aria-selected="true">일정</button>
         <button role="tab" id="tab-spots" aria-controls="spots" aria-selected="false" tabindex="-1">가볼 곳</button>
+        <button role="tab" id="tab-map" aria-controls="places-map" aria-selected="false" tabindex="-1">지도</button>
       </div>
       <div id="plan" role="tabpanel" aria-labelledby="tab-plan"><Plan /></div>
       <div id="spots" role="tabpanel" aria-labelledby="tab-spots" hidden><Spots /></div>
+      <div id="places-map" role="tabpanel" aria-labelledby="tab-map" hidden><Map /></div>
       <footer>사진 <a href="https://commons.wikimedia.org/wiki/File:Jeonju_Hanok_Village_20230408_003.jpg">Mobius6</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko">CC BY-SA 4.0</a></footer>
     </main>
   </body>
@@ -53,6 +56,12 @@ import Spots from "../components/Spots.astro";
   h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.25; }
   button { font: inherit; cursor: pointer; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--plum); outline-offset: -3px; }
+  .food { --accent: #ad3f66; --tint: #fcf0f4; }
+  .cafe { --accent: #2f7550; --tint: #e9f5ee; }
+  .snack { --accent: #b04a1c; --tint: #fdf0e8; }
+  .beer { --accent: #7d6200; --tint: #faf4d9; }
+  .sight { --accent: #2a6688; --tint: #ebf4f9; }
+  .note { --accent: #4c5678; --tint: #eef0f7; }
   [hidden] { display: none !important; }
 </style>
 <style>
@@ -69,7 +78,7 @@ import Spots from "../components/Spots.astro";
   .ticket span { font-size: 14px; color: var(--muted); }
   .mid { text-align: center; color: var(--plum); font-size: 14px; line-height: 1.4; }
   .ticket > div:last-child { text-align: right; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 28px 0 8px; border-bottom: 1px solid var(--line); }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 28px 0 8px; border-bottom: 1px solid var(--line); }
   .tabs button { min-height: 50px; border: 0; background: none; font-family: var(--display); font-size: 19px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
   .tabs [aria-selected="true"] { color: var(--plum); border-color: var(--plum); }
   footer { margin-top: 36px; font-size: 12px; color: var(--muted); text-align: center; }
@@ -78,6 +87,7 @@ import Spots from "../components/Spots.astro";
 
 <script>
   const tabs = [...document.querySelectorAll<HTMLElement>("[role=tab]")];
+  const hashes: Record<string, string> = { "tab-spots": "#가볼곳", "tab-map": "#지도" };
   const open = (tab: HTMLElement) => {
     tabs.forEach(t => {
       const on = t === tab;
@@ -85,17 +95,18 @@ import Spots from "../components/Spots.astro";
       t.tabIndex = on ? 0 : -1;
       document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
     });
-    history.replaceState(null, "", tab.id === "tab-spots" ? "#가볼곳" : location.pathname);
+    history.replaceState(null, "", hashes[tab.id] ?? location.pathname);
     document.dispatchEvent(new Event("tabchange"));
   };
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => open(t));
     t.addEventListener("keydown", e => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      const next = tabs[1 - i];
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
       open(next);
       next.focus();
     });
   });
-  if (decodeURIComponent(location.hash) === "#가볼곳") open(tabs[1]);
+  const linked = tabs.find(t => hashes[t.id] === decodeURIComponent(location.hash));
+  if (linked) open(linked);
 </script>

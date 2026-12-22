@@ -2,7 +2,7 @@
 import type { Place } from "../data/trip";
 const { place: p } = Astro.props as { place: Place };
 ---
-<li data-place={p.id} data-lat={p.lat} data-lng={p.lng} data-name={p.name}>
+<li>
   <a href={`https://place.map.kakao.com/${p.id}`} target="_blank" rel="noopener">
     <span class="line"><strong>{p.name}</strong>{p.price && <><i aria-hidden="true"></i><b>{p.price}원</b></>}</span>
     <span class="what">{p.what}</span>

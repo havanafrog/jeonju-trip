@@ -1,0 +1,51 @@
+---
+import "leaflet/dist/leaflet.css";
+import { CATEGORIES } from "../data/trip";
+---
+<div class="filters" role="group" aria-label="지도에 표시할 카테고리">
+  {CATEGORIES.map(c => <button type="button" class={c.key} data-layer={c.key} aria-pressed="true">{c.label}</button>)}
+</div>
+<div id="map" role="region" aria-label="가볼 곳 지도"></div>
+
+<style>
+  .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px 0; }
+  button { min-height: 44px; padding: 4px 2px; border: 0; border-radius: 12px; background: var(--tint); color: var(--accent); font: 700 15px/1.25 var(--display); white-space: nowrap; }
+  button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  #map { height: min(70vh, 560px); border-radius: 12px; isolation: isolate; }
+  #map :global(.pin) { border: 3px solid #fff; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 5px rgba(40, 49, 73, .55); }
+  #map :global(.leaflet-popup-content) { font: 15px/1.5 var(--body); }
+  #map :global(.leaflet-popup-content strong) { display: block; font: 700 17px/1.4 var(--display); }
+  #map :global(.leaflet-popup-content a) { display: inline-block; padding: 6px 0; color: var(--plum); }
+</style>
+
+<script>
+  import L from "leaflet";
+  import { CATEGORIES } from "../data/trip";
+  const box = document.querySelector<HTMLElement>("#map")!;
+  let started = false;
+
+  // 탭을 열 때 만들어야 지도 크기가 맞고, 열지 않으면 타일도 받지 않습니다.
+  function start() {
+    if (started || !box.offsetWidth) return;
+    started = true;
+    const map = L.map(box).setView([35.8158, 127.1485], 15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    for (const c of CATEGORIES) {
+      const layer = L.layerGroup(c.groups.flatMap(g => g.places).map(p =>
+        L.marker([p.lat, p.lng], { title: p.name, alt: p.name, icon: L.divIcon({ className: `pin ${c.key}`, iconSize: [24, 24] }) })
+          .bindPopup(`<strong>${p.name}</strong>${p.what}${p.price ? ` ${p.price}원` : ""}<br>${p.hours ?? ""}${p.closed ? ` (${p.closed}요일 휴무)` : ""}<br><a href="https://place.map.kakao.com/${p.id}" target="_blank" rel="noopener">카카오맵</a>`)
+      )).addTo(map);
+      const button = document.querySelector<HTMLButtonElement>(`[data-layer="${c.key}"]`)!;
+      const apply = () => { button.getAttribute("aria-pressed") === "true" ? layer.addTo(map) : layer.remove(); };
+      button.addEventListener("click", () => {
+        button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+        apply();
+      });
+      apply();
+    }
+  }
+  document.addEventListener("tabchange", start);
+  start();
+</script>
