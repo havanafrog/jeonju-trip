@@ -27,10 +27,12 @@ const chips = [
 <style>
   .food { --accent: #ad3f66; --tint: #fcf0f4; }
   .cafe { --accent: #80582f; --tint: #f8f2ea; }
+  .snack { --accent: #b04a1c; --tint: #fdf0e8; }
+  .beer { --accent: #7d6200; --tint: #faf4d9; }
   .sight { --accent: #2a6688; --tint: #ebf4f9; }
   .note { --accent: #4c5678; --tint: #eef0f7; }
-  .cats { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 -16px; padding: 10px 16px; background: var(--bg); }
-  button { min-height: 58px; padding: 6px 2px; border: 0; border-radius: 12px; background: var(--tint); color: var(--accent); font-family: var(--display); font-weight: 700; line-height: 1.25; }
+  .cats { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0 -16px; padding: 10px 16px; background: var(--bg); }
+  button { min-height: 58px; padding: 6px 2px; border: 0; border-radius: 12px; background: var(--tint); color: var(--accent); font-family: var(--display); font-size: 15px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
   button small { display: block; font: 13px/1.3 var(--body); }
   button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   #map { height: 300px; border-radius: 12px; margin-top: 8px; }
