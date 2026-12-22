@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>전주 뚜벅이 2박 3일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 차표 두 장, 날짜별 동선, 맛집 목록 순서의 한 단 레이아웃 */
+:root {
+  color-scheme: light;
+  --bg: #edf2ef; --surface: #fbfdfc; --ink: #17302b; --muted: #52675f;
+  --line: #c6d3cd; --accent: #17695a; --on-accent: #ffffff; --food: #a62f4b;
+  --display: "Hahmlet", "Batang", serif;
+  --body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101c19; --surface: #182925; --ink: #e4eeea; --muted: #a0b5ad;
+    --line: #314842; --accent: #7ccbb6; --on-accent: #0d211c; --food: #f295a9;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 56px; display: grid; gap: 44px; }
+main > * { min-width: 0; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--display); line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 34px; font-weight: 800; }
+h2 { font-size: 23px; font-weight: 600; margin-bottom: 14px; }
+h3 { font-size: 17px; }
+ol, ul { list-style: none; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--food); outline-offset: 2px; }
+.muted { color: var(--muted); font-size: 14px; }
+.tickets { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 22px; }
+.ticket { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); padding: 16px; }
+.route { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; }
+.route div:last-child { text-align: right; }
+.route b { display: block; font: 800 27px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.route span { font-size: 14px; }
+.stops li { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.stops time { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border: 1px solid var(--accent); border-radius: 4px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.links a:first-child { background: var(--accent); color: var(--on-accent); }
+.food li { padding: 16px 0; border-top: 1px solid var(--line); }
+.food .menu { color: var(--food); font-weight: 600; font-size: 14px; }
+#map { height: 380px; border: 1px solid var(--line); margin-bottom: 18px; }
+#map[hidden] { display: none; }
+.notes li { padding: 8px 0; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>전주 뚜벅이 2박 3일</h1>
+    <p class="muted">2026년 12월 25일(금)부터 27일(일)까지. 차 없이 기차, 버스, 도보, 택시로.</p>
+    <div class="tickets">
+      <section class="ticket" aria-label="가는 기차">
+        <h3>25일 무궁화호 1573호</h3>
+        <div class="route"><div><b>15:44</b><span>수원역</span></div><div><b>18:59</b><span>전주역</span></div></div>
+        <p class="muted">3시간 15분, 15,100원</p>
+      </section>
+      <section class="ticket" aria-label="오는 버스">
+        <h3>27일 시외우등버스</h3>
+        <div class="route"><div><b>16:20</b><span>전주시외버스공용터미널</span></div><div><b>19:17쯤</b><span>수원버스터미널</span></div></div>
+        <p class="muted">약 2시간 57분, 22,200원. 도로가 막히면 더 늦어집니다.</p>
+      </section>
+    </div>
+  </header>
+
+  <div id="days" style="display:grid;gap:36px"></div>
+
+  <section>
+    <h2>맛집</h2>
+    <div id="map" hidden></div>
+    <ul class="food" id="food"></ul>
+  </section>
+
+  <section>
+    <h2>출발 전 확인</h2>
+    <ul class="notes">
+      <li>버스 시간표는 평일 기준 자료입니다. 27일 16:20 차편은 예매 앱에서 다시 확인하세요.</li>
+      <li>전주 시외버스터미널과 고속버스터미널은 다른 건물입니다. 시외버스공용터미널로 가세요.</li>
+      <li>성탄절과 주말에는 식당 영업시간이 달라질 수 있습니다. 카카오맵에서 당일 영업 여부를 확인하세요.</li>
+    </ul>
+    <p class="muted" style="margin-top:12px">시간표는 2026년 12월 22일에 확인했습니다. 출처:
+      <a href="https://makka.co.kr/train/suwon/jeonju">기차</a>,
+      <a href="https://transportation.asamaru.net/시외버스/시간표/전주시외버스공용터미널/출발/수원종합버스터미널/도착/">버스</a></p>
+  </section>
+</main>
+
+<script>
+// 카카오 개발자 콘솔의 JavaScript 키. 넣으면 맛집 목록 위에 지도가 표시됩니다.
+// 콘솔에 https://havanafrog.github.io 도메인을 등록해야 동작합니다.
+const KAKAO_JS_KEY = "";
+
+// 장소: [카카오맵 장소 ID, 이름, 위도, 경도]
+const P = {
+  station: [8508642, "전주역", 35.84985312, 127.16180338],
+  terminal: [10714615, "전주시외버스공용터미널", 35.83437999, 127.13267242],
+  gyeonggijeon: [10170551, "경기전", 35.81537944, 127.14972325],
+  jeondong: [12760599, "전동성당", 35.8133288, 127.14922148],
+  omokdae: [8458699, "오목대", 35.81438191, 127.15458336],
+  jaman: [26428896, "자만벽화마을", 35.81379812, 127.15718471],
+  gaeksa: [19357207, "객사길", 35.8199463, 127.14442687],
+  sundae: [10186580, "조점례남문피순대", 35.81262498, 127.14696847],
+  waengi: [26615208, "왱이콩나물국밥", 35.81828668, 127.14917875],
+  hanguk: [8629568, "한국집", 35.81651689, 127.14822714],
+  veteran: [15482458, "베테랑", 35.81345582, 127.15143028],
+  tea: [12146320, "외할머니솜씨", 35.81273583, 127.15204743],
+  nobel: [8858319, "노벨반점", 35.81366317, 127.14404481],
+  gamaek: [15476950, "전일갑오", 35.8202099, 127.1499647],
+  hyundai: [14594702, "현대옥 남부시장점", 35.81242091, 127.14654653],
+  pnb: [21292200, "PNB풍년제과 전주본점", 35.81842883, 127.14719052],
+};
+
+const DAYS = [
+  ["25일 금요일: 도착, 남문 야경", [
+    ["18:59", "station", "역에서 택시나 시내버스로 숙소에 들러 짐을 맡깁니다."],
+    ["20:00", "sundae", "피순대와 순대국밥으로 저녁."],
+    ["21:00", "jeondong", "성당 외관과 풍남문 야경을 보며 산책."],
+  ]],
+  ["26일 토요일: 한옥마을 도보 코스", [
+    ["09:00", "waengi", "콩나물국밥으로 아침."],
+    ["10:00", "gyeonggijeon", "태조 어진을 모신 곳. 대나무숲까지 둘러봅니다."],
+    ["12:00", "hanguk", "비빔밥 점심. 줄이 길면 베테랑 칼국수로."],
+    ["13:30", "omokdae", "한옥 지붕이 내려다보이는 언덕."],
+    ["14:15", "jaman", "오목대에서 육교를 건너 이어서 걷습니다."],
+    ["15:30", "tea", "흑임자 팥빙수나 쌍화탕으로 휴식."],
+    ["18:00", "nobel", "물짜장으로 저녁. 저녁 영업은 미리 확인하세요."],
+    ["19:30", "gamaek", "황태포에 맥주. 일요일 휴무라 토요일에 갑니다."],
+  ]],
+  ["27일 일요일: 객사길, 귀가", [
+    ["10:00", "hyundai", "남부시장식 콩나물국밥으로 늦은 아침."],
+    ["11:30", "gaeksa", "객사길과 객리단길에서 카페, 소품점 구경."],
+    ["14:30", "pnb", "선물용 초코파이 구입."],
+    ["15:30", "terminal", "택시로 이동. 16:20 버스 탑승."],
+  ]],
+];
+
+const FOOD = [
+  ["waengi", "콩나물국밥", "완산구 동문길 88"],
+  ["hyundai", "콩나물국밥", "완산구 풍남문2길 63"],
+  ["hanguk", "비빔밥", "완산구 어진길 119"],
+  ["veteran", "칼국수, 만두", "완산구 경기전길 135"],
+  ["sundae", "피순대, 순대국밥", "완산구 풍남문2길 39"],
+  ["nobel", "물짜장", "완산구 풍남문2길 102"],
+  ["gamaek", "가맥, 황태포", "완산구 현무2길 16"],
+  ["tea", "팥빙수, 쌍화탕", "완산구 오목대길 81-8"],
+  ["pnb", "초코파이", "완산구 팔달로 180"],
+];
+
+const links = k => {
+  const [id, name, lat, lng] = P[k];
+  return `<div class="links">
+    <a href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener" aria-label="${name} 카카오맵에서 보기">카카오맵</a>
+    <a href="https://map.kakao.com/link/to/${encodeURIComponent(name)},${lat},${lng}" target="_blank" rel="noopener" aria-label="${name} 길찾기">길찾기</a></div>`;
+};
+
+document.getElementById("days").innerHTML = DAYS.map(([title, stops]) =>
+  `<section><h2>${title}</h2><ol class="stops">${stops.map(([t, k, note]) =>
+    `<li><time>${t}</time><div><h3>${P[k][1]}</h3><p>${note}</p>${links(k)}</div></li>`).join("")}</ol></section>`).join("");
+
+document.getElementById("food").innerHTML = FOOD.map(([k, menu, addr]) =>
+  `<li><h3>${P[k][1]}</h3><p class="menu">${menu}</p><p class="muted">${addr}</p>${links(k)}</li>`).join("");
+
+if (KAKAO_JS_KEY) {
+  const s = document.createElement("script");
+  s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`;
+  s.onload = () => kakao.maps.load(() => {
+    const el = document.getElementById("map");
+    el.hidden = false;
+    const bounds = new kakao.maps.LatLngBounds();
+    const map = new kakao.maps.Map(el, { center: new kakao.maps.LatLng(35.8155, 127.1487), level: 5 });
+    const info = new kakao.maps.InfoWindow({ removable: true });
+    FOOD.forEach(([k, menu]) => {
+      const [id, name, lat, lng] = P[k];
+      const position = new kakao.maps.LatLng(lat, lng);
+      const marker = new kakao.maps.Marker({ map, position, title: name });
+      bounds.extend(position);
+      kakao.maps.event.addListener(marker, "click", () => {
+        info.setContent(`<div style="padding:8px 12px;color:#17302b;font-size:14px"><a style="color:#17695a" href="https://place.map.kakao.com/${id}" target="_blank" rel="noopener">${name}</a><br>${menu}</div>`);
+        info.open(map, marker);
+      });
+    });
+    map.setBounds(bounds);
+  });
+  document.head.append(s);
+}
+</script>
+</body>
+</html>
