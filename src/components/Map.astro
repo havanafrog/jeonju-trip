@@ -15,7 +15,7 @@ import { CATEGORIES } from "../data/trip";
   #map :global(.pin) { border: 3px solid #fff; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 5px rgba(40, 49, 73, .55); }
   #map :global(.leaflet-popup-content) { font: 15px/1.5 var(--body); }
   #map :global(.leaflet-popup-content strong) { display: block; font: 700 17px/1.4 var(--display); }
-  #map :global(.leaflet-popup-content a) { display: inline-block; padding: 6px 0; color: var(--plum); }
+  #map :global(.leaflet-popup-content a) { display: inline-block; padding: 6px 12px 6px 0; color: var(--plum); }
 </style>
 
 <script>
@@ -35,7 +35,7 @@ import { CATEGORIES } from "../data/trip";
     for (const c of CATEGORIES) {
       const layer = L.layerGroup(c.groups.flatMap(g => g.places).map(p =>
         L.marker([p.lat, p.lng], { title: p.name, alt: p.name, icon: L.divIcon({ className: `pin ${c.key}`, iconSize: [24, 24] }) })
-          .bindPopup(`<strong>${p.name}</strong>${p.what}${p.price ? ` ${p.price}원` : ""}<br>${p.hours ?? ""}${p.closed ? ` (${p.closed}요일 휴무)` : ""}<br><a href="https://place.map.kakao.com/${p.id}" target="_blank" rel="noopener">카카오맵</a>`)
+          .bindPopup(`<strong>${p.name}</strong>${p.what}${p.price ? ` ${p.price}원` : ""}<br>${p.hours ?? ""}${p.closed ? ` (${p.closed}요일 휴무)` : ""}<br><a href="https://place.map.kakao.com/${p.id}" target="_blank" rel="noopener">카카오맵</a>${p.insta ? ` <a href="https://www.instagram.com/${p.insta}/" target="_blank" rel="noopener">인스타</a>` : ""}`)
       )).addTo(map);
       const button = document.querySelector<HTMLButtonElement>(`[data-layer="${c.key}"]`)!;
       const apply = () => { button.getAttribute("aria-pressed") === "true" ? layer.addTo(map) : layer.remove(); };

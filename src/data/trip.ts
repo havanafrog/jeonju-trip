@@ -6,7 +6,7 @@ export const DAYS = [
 
 export type Place = {
   id: number; name: string; what: string; price?: string; hours?: string;
-  closed?: "금" | "일"; lat: number; lng: number;
+  closed?: "금" | "일"; insta?: string; lat: number; lng: number;
 };
 type Category = { key: string; label: string; groups: { title: string; places: Place[] }[] };
 
@@ -43,21 +43,29 @@ export const CATEGORIES: Category[] = [
     ] },
   ] },
   { key: "snack", label: "간식", groups: [
+    { title: "인스타에서 찾은 곳", places: [
+      { id: 974369556, insta: "jeonju_is", name: "전주는전주", what: "보석 육회 김밥", price: "32,900", hours: "11:00–23:00", lat: 35.81426708, lng: 127.15132559 },
+      { id: 1143995276, insta: "jeonju_momandtart", name: "맘앤타르트", what: "에그타르트", price: "3,700", lat: 35.81447199, lng: 127.14890494 },
+      { id: 1075792125, insta: "last_coupe", name: "라스트쿠프", what: "소금빵, 사워도우", price: "2,500", hours: "11:00–19:00", lat: 35.81686715, lng: 127.14177445 },
+      { id: 1560971440, insta: "crust.bakehouse", name: "크러스트", what: "피스타치오 페이스트리", hours: "11:00–18:00", lat: 35.81882238, lng: 127.14066693 },
+      { id: 632974400, insta: "3rddrawer.bakeshop", name: "세번째서랍", what: "휘낭시에, 바스크치즈케이크", hours: "10:00–19:30, 일 16시까지", lat: 35.81468706, lng: 127.14400129 },
+      { id: 1945343232, insta: "butterbook.kr", name: "버터북 전주점", what: "크림 도넛", hours: "12:00–21:30", lat: 35.82013226, lng: 127.1395981 },
+    ] },
     { title: "전주에서 먹어볼 것", places: [
       { id: 2080836007, name: "천년누리 전주빵", what: "전주비빔빵", price: "3,500", hours: "10:00–19:00", lat: 35.81595999, lng: 127.15248402 },
-      { id: 21272064, name: "PNB풍년제과 한옥마을점", what: "수제 초코파이", price: "1,900", hours: "08:30–21:30", lat: 35.81456808, lng: 127.15277348 },
+      { id: 21272064, insta: "pnb1951", name: "PNB풍년제과 한옥마을점", what: "수제 초코파이", price: "1,900", hours: "08:30–21:30", lat: 35.81456808, lng: 127.15277348 },
       { id: 15658928, name: "길거리야", what: "바게트버거", hours: "09:30–21:00", lat: 35.81395647, lng: 127.15107383 },
       { id: 139631773, name: "교동고로케", what: "전주비빔밥 고로케", price: "3,500", hours: "09:30–21:00", lat: 35.81381583, lng: 127.15110344 },
     ] },
     { title: "들고 먹는 간식", places: [
       { id: 264171486, name: "문꼬치문강정", what: "치즈 문강정", price: "9,500", hours: "금 12–20시, 토 11–22시, 일 11–21시", lat: 35.81679569, lng: 127.15230193 },
-      { id: 26539065, name: "오짱", what: "통오징어튀김", price: "15,000", hours: "금 11–21시, 토 10:30–22시, 일 10:30–21:30", lat: 35.81464477, lng: 127.15199464 },
+      { id: 26539065, insta: "ozzang_company", name: "오짱", what: "통오징어튀김", price: "15,000", hours: "금 11–21시, 토 10:30–22시, 일 10:30–21:30", lat: 35.81464477, lng: 127.15199464 },
       { id: 252826570, name: "만년닭강정", what: "닭강정 (중)", price: "18,000", hours: "10:00–22:00, 금 11–21시", lat: 35.81433674, lng: 127.1518325 },
       { id: 1995219127, name: "교동육전", what: "소고기 육전", price: "13,000", hours: "10:00–22:00", lat: 35.81441222, lng: 127.1520119 },
     ] },
     { title: "달달한 것", places: [
-      { id: 393810597, name: "전주교동십원빵", what: "우유치즈 십원빵", price: "4,000", hours: "10:00–22:00", lat: 35.81486503, lng: 127.15242771 },
-      { id: 624750936, name: "달당", what: "통귤 과일떡", price: "3,500", hours: "11:00–19:00", lat: 35.81442204, lng: 127.15279975 },
+      { id: 393810597, insta: "tenwonbread_official", name: "전주교동십원빵", what: "우유치즈 십원빵", price: "4,000", hours: "10:00–22:00", lat: 35.81486503, lng: 127.15242771 },
+      { id: 624750936, insta: "daldang.jeonju", name: "달당", what: "통귤 과일떡", price: "3,500", hours: "11:00–19:00", lat: 35.81442204, lng: 127.15279975 },
       { id: 1947204233, name: "풍남문찹쌀씨앗호떡", what: "씨앗호떡", price: "1,500", hours: "09:30–22:00, 일 21시까지", lat: 35.8139221, lng: 127.14754403 },
     ] },
   ] },
