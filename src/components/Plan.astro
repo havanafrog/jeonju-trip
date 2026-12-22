@@ -1,0 +1,20 @@
+---
+import { DAYS } from "../data/trip";
+const isMeal = (what: string) => what === "점심" || what === "저녁";
+---
+{DAYS.map(d => (
+  <section>
+    <h2><b>{d.date}</b>{d.day}</h2>
+    <ol>{d.items.map(([time, what]) => <li class:list={{ meal: isMeal(what) }}><time>{time}</time><span>{what}</span></li>)}</ol>
+  </section>
+))}
+
+<style>
+  section { display: grid; grid-template-columns: 72px 1fr; gap: 14px; padding: 22px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: 14px; color: var(--muted); }
+  h2 b { display: block; font-size: 40px; line-height: 1; color: var(--plum); font-variant-numeric: tabular-nums; }
+  li { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 6px 0; }
+  time { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .meal span { justify-self: start; padding: 0 12px; border-radius: 6px; background: var(--blossom); color: #8e2c50; }
+</style>

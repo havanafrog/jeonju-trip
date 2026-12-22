@@ -1,0 +1,29 @@
+---
+import type { Place } from "../data/trip";
+const { place: p } = Astro.props as { place: Place };
+---
+<li data-place={p.id} data-lat={p.lat} data-lng={p.lng} data-name={p.name}>
+  <a href={`https://place.map.kakao.com/${p.id}`} target="_blank" rel="noopener">
+    <span class="line"><strong>{p.name}</strong>{p.price && <><i aria-hidden="true"></i><b>{p.price}원</b></>}</span>
+    <span class="what">{p.what}</span>
+    <span class="meta">
+      <span>{p.hours ?? "시간은 카카오맵에서 확인"}</span>
+      {p.closed && <em>{p.closed}요일 휴무</em>}
+      <span class="go">카카오맵</span>
+    </span>
+  </a>
+</li>
+
+<style>
+  li + li { border-top: 1px solid var(--line); }
+  a { display: block; padding: 15px 20px; color: inherit; text-decoration: none; }
+  a:hover { background: var(--tint); }
+  .line { display: flex; align-items: baseline; gap: 8px; }
+  strong { font: 700 18px/1.4 var(--display); }
+  i { flex: 1; min-width: 16px; border-bottom: 2px dotted var(--line); }
+  b { flex: none; font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .what { display: block; font-size: 15px; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; font-size: 14px; color: var(--muted); }
+  em { font-style: normal; padding: 0 8px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 13px; }
+  .go { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>
