@@ -30,7 +30,7 @@ import { CATEGORIES, icon } from "../data/trip";
   function start() {
     if (started || !box.offsetWidth) return;
     started = true;
-    const map = L.map(box, { zoomSnap: 0.5 }).setView([35.8162, 127.1465], 14.5);
+    const map = L.map(box, { zoomSnap: 0.5 }).fitBounds([[35.8123, 127.1243], [35.8212, 127.1546]], { padding: [24, 24] });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
