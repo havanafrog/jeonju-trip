@@ -46,10 +46,14 @@ export const CATEGORIES: Category[] = [
     { title: "인스타에서 찾은 곳", places: [
       { id: 974369556, insta: "jeonju_is", name: "전주는전주", what: "보석 육회 김밥", price: "32,900", hours: "11:00–23:00", lat: 35.81426708, lng: 127.15132559 },
       { id: 1143995276, insta: "jeonju_momandtart", name: "맘앤타르트", what: "에그타르트", price: "3,700", lat: 35.81447199, lng: 127.14890494 },
-      { id: 1075792125, insta: "last_coupe", name: "라스트쿠프", what: "소금빵, 사워도우", price: "2,500", hours: "11:00–19:00", lat: 35.81686715, lng: 127.14177445 },
       { id: 1560971440, insta: "crust.bakehouse", name: "크러스트", what: "피스타치오 페이스트리", hours: "11:00–18:00", lat: 35.81882238, lng: 127.14066693 },
       { id: 632974400, insta: "3rddrawer.bakeshop", name: "세번째서랍", what: "휘낭시에, 바스크치즈케이크", hours: "10:00–19:30, 일 16시까지", lat: 35.81468706, lng: 127.14400129 },
       { id: 1945343232, insta: "butterbook.kr", name: "버터북 전주점", what: "크림 도넛", hours: "12:00–21:30", lat: 35.82013226, lng: 127.1395981 },
+    ] },
+    { title: "전날 저녁에 사둘 아침거리", places: [
+      { id: 23831237, insta: "pnb1951", name: "PNB풍년제과 전주역점", what: "초코소라빵, 초코파이", hours: "08:00–21:30", lat: 35.84886748, lng: 127.16021175 },
+      { id: 1075792125, insta: "last_coupe", name: "라스트쿠프", what: "소금빵, 잠봉뵈르", price: "2,500", hours: "11:00–19:00", lat: 35.81686715, lng: 127.14177445 },
+      { id: 304359695, name: "세븐일레븐 전주객리단길점", what: "우유, 요거트, 과일", hours: "24시간", lat: 35.81821852, lng: 127.13912996 },
     ] },
     { title: "전주에서 먹어볼 것", places: [
       { id: 2080836007, name: "천년누리 전주빵", what: "전주비빔빵", price: "3,500", hours: "10:00–19:00", lat: 35.81595999, lng: 127.15248402 },
@@ -104,7 +108,23 @@ export const CATEGORIES: Category[] = [
       { id: 392179500, name: "연화정도서관", what: "덕진공원 연못 위 한옥 도서관", hours: "10:00–19:00", closed: "금", lat: 35.84911457, lng: 127.12344032 },
     ] },
   ] },
+  { key: "stay", label: "숙소", groups: [
+    { title: "우리 숙소", places: [
+      { id: 1576973499, name: "MH호텔 객리단길점", what: "전주천동로 232", hours: "25일부터 27일까지 2박", lat: 35.81711125, lng: 127.1395795 },
+    ] },
+  ] },
 ];
+
+const ICONS: Record<string, string> = {
+  food: "M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 22V2a5 5 0 0 0-5 5v8h5",
+  cafe: "M6 2v2M10 2v2M14 2v2M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM17 8h1a4 4 0 0 1 0 8h-1",
+  snack: "M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01",
+  beer: "M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8zM17 11h1a3 3 0 0 1 0 6h-1M9 12v6M13 12v6M5 8a3 3 0 0 1 1-5.5 4 4 0 0 1 6 0A3 3 0 0 1 17 8",
+  sight: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+  stay: "M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7",
+  note: "M5 2h9l5 5v15H5zM9 12h6M9 16h6",
+};
+export const icon = (key: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[key]}"/></svg>`;
 
 export const NOTES = [
   ["버스 타는 곳", "시외버스터미널. 고속버스터미널과 다른 건물"],
