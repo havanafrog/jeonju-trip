@@ -35,6 +35,7 @@ import Spots from "../components/Spots.astro";
       <div id="plan" role="tabpanel" aria-labelledby="tab-plan"><Plan /></div>
       <div id="spots" role="tabpanel" aria-labelledby="tab-spots" hidden><Spots /></div>
       <div id="places-map" role="tabpanel" aria-labelledby="tab-map" hidden><Map /></div>
+      <div class="pickbar" inert><button type="button" aria-pressed="false"><span class="show">고른 곳만 보기</span><span class="all">전체 보기</span> <b>0</b></button></div>
       <footer>사진 <a href="https://commons.wikimedia.org/wiki/File:Jeonju_Hanok_Village_20230408_003.jpg">Mobius6</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko">CC BY-SA 4.0</a></footer>
     </main>
   </body>
@@ -46,6 +47,7 @@ import Spots from "../components/Spots.astro";
     color-scheme: light;
     --bg: #f1f5fb; --surface: #ffffff; --ink: #283149; --muted: #5d6883;
     --line: #d5deed; --plum: #ad3f66; --blossom: #fae3ea;
+    --spring: cubic-bezier(.3, 1.7, .5, 1);
     --display: "Gowun Batang", "Batang", serif;
     --body: "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   }
@@ -54,7 +56,15 @@ import Spots from "../components/Spots.astro";
   h1, h2, p, ol, ul { margin: 0; padding: 0; }
   ol, ul { list-style: none; }
   h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.25; }
-  button { font: inherit; cursor: pointer; }
+  button { font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .38s var(--spring), background-color .16s, color .16s; }
+  button:active { transform: scale(.93); transition-duration: .08s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes pop { from { transform: scale(0); } }
+  [role="tabpanel"] { animation: rise .24s ease-out; }
+  /* 고른 곳만 보기: 카테고리와 상관없이 고른 줄과 핀만 남기고 숙소 핀은 유지합니다. */
+  .only-picked .cats, .only-picked .panel:not(:has(.picked)), .only-picked .board:not(:has(.picked)), .only-picked li[data-id]:not(.picked), .only-picked .pin:not(.picked, .stay) { display: none !important; }
+  .only-picked .panel[hidden]:has(.picked) { display: grid !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--plum); outline-offset: -3px; }
   .food { --accent: #ad3f66; --tint: #fcf0f4; }
   .cafe { --accent: #2f7550; --tint: #e9f5ee; }
@@ -71,7 +81,7 @@ import Spots from "../components/Spots.astro";
   header::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(241, 245, 251, .72), rgba(241, 245, 251, 0) 62%); }
   h1 { font-size: 44px; }
   header p { font-size: 18px; margin-top: 4px; }
-  main { position: relative; max-width: 640px; margin: -78px auto 0; padding: 0 16px 48px; }
+  main { position: relative; max-width: 640px; margin: -78px auto 0; padding: 0 16px 96px; }
   .tickets { background: var(--surface); border-radius: 18px; box-shadow: 0 12px 32px rgba(40, 49, 73, .14); }
   .ticket { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 18px 22px; }
   .ticket + .ticket { border-top: 2px dashed var(--line); }
@@ -82,11 +92,23 @@ import Spots from "../components/Spots.astro";
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 28px 0 8px; border-bottom: 1px solid var(--line); }
   .tabs button { min-height: 50px; border: 0; background: none; font-family: var(--display); font-size: 19px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
   .tabs [aria-selected="true"] { color: var(--plum); border-color: var(--plum); }
+  .pickbar { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; opacity: 0; transform: translateY(90px); transition: transform .42s var(--spring), opacity .16s; }
+  .pickbar.on { opacity: 1; transform: none; }
+  main:has(#plan:not([hidden])) .pickbar { display: none; }
+  .pickbar button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px; background: var(--ink); color: #fff; box-shadow: 0 6px 20px rgba(40, 49, 73, .35); pointer-events: auto; }
+  .pickbar.on button { will-change: transform; }
+  .pickbar button[aria-pressed="true"] { background: var(--plum); }
+  .pickbar b { display: inline-block; min-width: 24px; margin-left: 6px; padding: 0 7px; border-radius: 12px; background: #fff; color: var(--ink); font-size: 14px; }
+  .pickbar [aria-pressed="true"] b { display: none; }
+  .pickbar .all, .pickbar [aria-pressed="true"] .show { display: none; }
+  .pickbar [aria-pressed="true"] .all { display: inline; }
   footer { margin-top: 36px; font-size: 12px; color: var(--muted); text-align: center; }
   footer a { color: inherit; }
 </style>
 
 <script>
+  import { initPicks } from "../scripts/picks";
+  initPicks();
   const tabs = [...document.querySelectorAll<HTMLElement>("[role=tab]")];
   const hashes: Record<string, string> = { "tab-spots": "#가볼곳", "tab-map": "#지도" };
   const open = (tab: HTMLElement) => {

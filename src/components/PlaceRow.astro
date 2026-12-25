@@ -1,8 +1,8 @@
 ---
 import type { Place } from "../data/trip";
-const { place: p } = Astro.props as { place: Place };
+const { place: p, pickable } = Astro.props as { place: Place; pickable: boolean };
 ---
-<li>
+<li data-id={p.id} class:list={{ fixed: !pickable }}>
   <a href={`https://place.map.kakao.com/${p.id}`} target="_blank" rel="noopener">
     <span class="line"><strong>{p.name}</strong>{p.price && <><i aria-hidden="true"></i><b>{p.price}원</b></>}</span>
     <span class="what">{p.what}</span>
@@ -13,13 +13,20 @@ const { place: p } = Astro.props as { place: Place };
     </span>
   </a>
   {p.insta && <a class="insta" href={`https://www.instagram.com/${p.insta}/`} target="_blank" rel="noopener">인스타 @{p.insta}</a>}
+  {pickable && <button type="button" class="pick" data-pick={p.id} aria-pressed="false" aria-label={`${p.name} 고르기`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" /></svg>
+  </button>}
 </li>
 
 <style>
+  li { display: grid; grid-template-columns: 1fr 60px; }
+  li.fixed > a { padding-right: 20px; }
+  li.fixed { grid-template-columns: 1fr; }
+  li > a { grid-column: 1; }
   li + li { border-top: 1px solid var(--line); }
-  a { display: block; padding: 15px 20px; color: inherit; text-decoration: none; }
+  a { display: block; min-width: 0; padding: 15px 4px 15px 20px; color: inherit; text-decoration: none; }
   a:hover { background: var(--tint); }
-  .insta { padding: 10px 20px 14px; margin-top: -8px; text-align: right; font-size: 14px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .insta { padding: 10px 4px 14px 20px; margin-top: -8px; text-align: right; font-size: 14px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .line { display: flex; align-items: baseline; gap: 8px; }
   strong { font: 700 18px/1.4 var(--display); }
   i { flex: 1; min-width: 16px; border-bottom: 2px dotted var(--line); }
@@ -28,4 +35,11 @@ const { place: p } = Astro.props as { place: Place };
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; font-size: 14px; color: var(--muted); }
   em { font-style: normal; padding: 0 8px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 13px; }
   .go { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .pick { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 14px 0 0; border: 0; background: none; }
+  .pick svg { display: block; width: 32px; height: 32px; margin: 0 auto; padding: 5px; border-radius: 50%; background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--accent); fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: transform .38s var(--spring), background-color .16s; }
+  .pick path { opacity: 0; transform: scale(.3); transform-origin: center; transition: transform .38s var(--spring), opacity .12s; }
+  .pick[aria-pressed="true"] svg { background: var(--accent); stroke: #fff; }
+  .pick[aria-pressed="true"] path { opacity: 1; transform: none; }
+  .pick:active { transform: none; }
+  .pick:active svg { transform: scale(.8); transition-duration: .08s; }
 </style>

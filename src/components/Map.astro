@@ -15,6 +15,11 @@ import { CATEGORIES, icon } from "../data/trip";
   #map { height: min(70vh, 560px); border-radius: 12px; isolation: isolate; }
   #map :global(.pin) { display: grid; place-items: center; border: 2px solid #fff; color: #fff; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 5px rgba(40, 49, 73, .55); }
   #map :global(.pin svg) { width: 62%; height: 62%; }
+  #map :global(.pin.picked::after) { content: "✓"; position: absolute; top: -8px; right: -8px; width: 17px; height: 17px; border-radius: 50%; background: var(--ink); color: #fff; font: 700 11px/17px var(--body); text-align: center; animation: pop .38s var(--spring); }
+  #map :global(.pop-pick) { display: block; width: 100%; min-height: 40px; border: 0; border-radius: 10px; background: var(--blossom); color: #8e2c50; font: 700 15px/1 var(--body); }
+  #map :global(.pop-pick::before) { content: "고르기"; }
+  #map :global(.pop-pick[aria-pressed="true"]) { background: var(--plum); color: #fff; }
+  #map :global(.pop-pick[aria-pressed="true"]::before) { content: "✓ 골랐음"; }
   #map :global(.leaflet-popup-content) { font: 15px/1.5 var(--body); }
   #map :global(.leaflet-popup-content strong) { display: block; font: 700 17px/1.4 var(--display); }
   #map :global(.leaflet-popup-content a) { display: inline-block; padding: 6px 12px 6px 0; color: var(--plum); }
@@ -23,6 +28,7 @@ import { CATEGORIES, icon } from "../data/trip";
 <script>
   import L from "leaflet";
   import { CATEGORIES, icon } from "../data/trip";
+  import { isPicked } from "../scripts/picks";
   const box = document.querySelector<HTMLElement>("#map")!;
   let started = false;
 
@@ -38,7 +44,12 @@ import { CATEGORIES, icon } from "../data/trip";
       const stay = c.key === "stay", size = stay ? 40 : 27;
       const layer = L.layerGroup(c.groups.flatMap(g => g.places).map(p =>
         L.marker([p.lat, p.lng], { title: p.name, alt: p.name, zIndexOffset: stay ? 1000 : 0, icon: L.divIcon({ className: `pin ${c.key}`, html: icon(c.key), iconSize: [size, size] }) })
-          .bindPopup(`<strong>${p.name}</strong>${p.what}${p.price ? ` ${p.price}원` : ""}<br>${p.hours ?? ""}${p.closed ? ` (${p.closed}요일 휴무)` : ""}<br><a href="https://place.map.kakao.com/${p.id}" target="_blank" rel="noopener">카카오맵</a>${p.insta ? ` <a href="https://www.instagram.com/${p.insta}/" target="_blank" rel="noopener">인스타</a>` : ""}`)
+          .on("add", e => {
+            const el = (e.target as L.Marker).getElement()!;
+            el.dataset.id = String(p.id);
+            el.classList.toggle("picked", isPicked(p.id));
+          })
+          .bindPopup(() => `<strong>${p.name}</strong>${p.what}${p.price ? ` ${p.price}원` : ""}<br>${p.hours ?? ""}${p.closed ? ` (${p.closed}요일 휴무)` : ""}<br><a href="https://place.map.kakao.com/${p.id}" target="_blank" rel="noopener">카카오맵</a>${p.insta ? ` <a href="https://www.instagram.com/${p.insta}/" target="_blank" rel="noopener">인스타</a>` : ""}${stay ? "" : `<button type="button" class="pop-pick" data-pick="${p.id}" aria-pressed="${isPicked(p.id)}"></button>`}`)
       )).addTo(map);
       const button = document.querySelector<HTMLButtonElement>(`[data-layer="${c.key}"]`)!;
       const apply = () => { button.getAttribute("aria-pressed") === "true" ? layer.addTo(map) : layer.remove(); };
