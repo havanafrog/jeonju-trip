@@ -38,6 +38,7 @@ import Spots from "../components/Spots.astro";
       <div id="spots" role="tabpanel" aria-labelledby="tab-spots" hidden><Spots /></div>
       <div id="places-map" role="tabpanel" aria-labelledby="tab-map" hidden><Map /></div>
       <div class="pickbar" inert><button type="button" aria-pressed="false"><span class="show">고른 곳만 보기</span><span class="all">전체 보기</span> <b>0</b></button></div>
+      <div class="toast" role="status" inert><span></span><button type="button">되돌리기</button></div>
       <footer>사진 <a href="https://commons.wikimedia.org/wiki/File:Jeonju_Hanok_Village_20230408_003.jpg">Mobius6</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko">CC BY-SA 4.0</a></footer>
     </main>
   </body>
@@ -63,8 +64,9 @@ import Spots from "../components/Spots.astro";
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
   @keyframes pop { from { transform: scale(0); } }
   [role="tabpanel"] { animation: rise .24s ease-out; }
+  .removed, .only-picked .trash { display: none !important; }
   /* 고른 곳만 보기: 카테고리와 상관없이 고른 줄과 핀만 남기고 숙소 핀은 유지합니다. */
-  .only-picked .cats, .only-picked .panel:not(:has(.picked)), .only-picked .board:not(:has(.picked)), .only-picked li[data-id]:not(.picked), .only-picked .pin:not(.picked, .stay) { display: none !important; }
+  .only-picked .cats, .only-picked .panel:not(:has(.picked)), .only-picked .board:not(:has(.picked)), .board:not(:has(li:not(.removed), dt)), .only-picked li[data-id]:not(.picked), .only-picked .pin:not(.picked, .stay) { display: none !important; }
   .only-picked .panel[hidden]:has(.picked) { display: grid !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--plum); outline-offset: -3px; }
@@ -96,7 +98,10 @@ import Spots from "../components/Spots.astro";
   .tabs [aria-selected="true"] { color: var(--plum); border-color: var(--plum); }
   .pickbar { position: fixed; z-index: 3; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; opacity: 0; transform: translateY(90px); transition: transform .42s var(--spring), opacity .16s; }
   .pickbar.on { opacity: 1; transform: none; }
-  main:has(#plan:not([hidden])) .pickbar { display: none; }
+  main:has(#plan:not([hidden])) :is(.pickbar, .toast) { display: none; }
+  .toast { position: fixed; z-index: 4; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100vw - 32px); padding-left: 20px; border-radius: 24px; background: var(--surface); box-shadow: 0 6px 20px rgba(40, 49, 73, .3); font-size: 15px; opacity: 0; transform: translate(-50%, 160px); transition: transform .42s var(--spring), opacity .16s; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast button { flex: none; min-height: 48px; padding: 0 20px 0 12px; border: 0; background: none; color: var(--plum); font-weight: 700; }
   .pickbar button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px; background: var(--ink); color: #fff; box-shadow: 0 6px 20px rgba(40, 49, 73, .35); pointer-events: auto; }
   .pickbar.on button { will-change: transform; }
   .pickbar button[aria-pressed="true"] { background: var(--plum); }
