@@ -1,0 +1,1 @@
+import{t as e}from"./snow.DabV1-26.js";var t=document.querySelector(`.sticker`),n=document.querySelector(`#card`),r;document.addEventListener(`click`,i=>{let a=r;if(a?.(),a||!t.contains(i.target))return;e(t,34);let o=n.content.firstElementChild.cloneNode(!0);document.body.append(o);let s=setTimeout(()=>r?.(),5900);r=()=>{clearTimeout(s),o.remove(),r=void 0}});

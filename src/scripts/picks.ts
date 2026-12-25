@@ -1,3 +1,5 @@
+import { burst } from "./snow";
+
 // 고른 곳은 이 휴대폰(localStorage)에만 저장됩니다.
 const KEY = "picks";
 const load = (): string[] => {
@@ -25,9 +27,11 @@ export function initPicks() {
   };
   // 지도 말풍선 안의 버튼까지 받으려고 capture 단계에서 듣습니다.
   document.addEventListener("click", e => {
-    const id = (e.target as Element).closest<HTMLElement>("[data-pick]")?.dataset.pick;
+    const button = (e.target as Element).closest<HTMLElement>("[data-pick]");
+    const id = button?.dataset.pick;
     if (!id) return;
-    picks.has(id) ? picks.delete(id) : picks.add(id);
+    if (picks.has(id)) picks.delete(id);
+    else { picks.add(id); burst(button.querySelector("svg") ?? button); }
     try { localStorage.setItem(KEY, JSON.stringify([...picks])); } catch { /* 저장이 막혀도 화면에서는 고를 수 있습니다 */ }
     render();
   }, true);

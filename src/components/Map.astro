@@ -29,6 +29,7 @@ import { CATEGORIES, icon } from "../data/trip";
   import L from "leaflet";
   import { CATEGORIES, icon } from "../data/trip";
   import { isPicked } from "../scripts/picks";
+  import { burst } from "../scripts/snow";
   const box = document.querySelector<HTMLElement>("#map")!;
   let started = false;
 
@@ -49,6 +50,7 @@ import { CATEGORIES, icon } from "../data/trip";
             el.dataset.id = String(p.id);
             el.classList.toggle("picked", isPicked(p.id));
           })
+          .on("click", e => burst((e.target as L.Marker).getElement()!))
           .bindPopup(() => `<strong>${p.name}</strong>${p.what}${p.price ? ` ${p.price}원` : ""}<br>${p.hours ?? ""}${p.closed ? ` (${p.closed}요일 휴무)` : ""}<br><a href="https://place.map.kakao.com/${p.id}" target="_blank" rel="noopener">카카오맵</a>${p.insta ? ` <a href="https://www.instagram.com/${p.insta}/" target="_blank" rel="noopener">인스타</a>` : ""}${stay ? "" : `<button type="button" class="pop-pick" data-pick="${p.id}" aria-pressed="${isPicked(p.id)}"></button>`}`)
       )).addTo(map);
       const button = document.querySelector<HTMLButtonElement>(`[data-layer="${c.key}"]`)!;
